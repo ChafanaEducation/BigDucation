@@ -1,826 +1,391 @@
 
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#174d3c">
-<meta name="description" content="SANAFIL - Explore countries, geography, maps and cultures around the world.">
-<title>SANAFIL | World Atlas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10251d">
+<title>SANAFIL — Explore the World</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 :root{
- --green:#174d3c;
- --green2:#287b58;
- --pink:#e98ab5;
- --bg:#f5f8f5;
- --surface:#fff;
- --text:#192b24;
- --muted:#78877f;
- --border:#e3ebe5;
- --soft:#edf5ef;
- --shadow:0 8px 30px rgba(23,77,60,.07);
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
- margin:0;background:var(--bg);color:var(--text);
- font-family:'DM Sans',sans-serif;
+ --bg:#f4f7f3;--panel:#fff;--text:#182820;
+ --muted:#718078;--green:#1c6546;--accent:#b7a16a;
+ --line:#e4eae5;--soft:#eaf2ec;
 }
 body.dark{
- --bg:#101b17;--surface:#192720;--text:#edf5ef;
- --muted:#a3b2a8;--border:#2b3c32;--soft:#20372b;
- --shadow:0 8px 30px rgba(0,0,0,.2);
+ --bg:#101b16;--panel:#1b2922;--text:#edf4ee;
+ --muted:#a3b2a8;--line:#34443a;--soft:#263a2e;
 }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:Arial,sans-serif;transition:.2s}
 button,input,select{font:inherit}
 button{cursor:pointer}
-a{color:inherit;text-decoration:none}
-img{max-width:100%}
-.top{
- height:70px;background:var(--surface);
- border-bottom:1px solid var(--border);
+header{
+ background:#10251d;color:white;padding:17px 5%;
  display:flex;align-items:center;justify-content:space-between;
- padding:0 5%;position:sticky;top:0;z-index:1000;
+ gap:15px;position:sticky;top:0;z-index:1000
 }
-.brand{display:flex;align-items:center;gap:11px}
-.logo{
- width:41px;height:41px;border-radius:13px;
- background:var(--green);color:white;
- display:grid;place-items:center;
- font:800 24px Manrope;position:relative;
+.brand{font-size:23px;font-weight:800;letter-spacing:3px}
+.brand small{display:block;font-size:9px;letter-spacing:3px;color:#c6b47f;margin-top:4px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button,.theme{
+ border:1px solid #496356;background:transparent;color:white;
+ padding:9px 13px;border-radius:8px
 }
-.logo:after{
- content:"";position:absolute;width:16px;height:3px;
- background:var(--pink);bottom:6px;border-radius:5px;
-}
-.brandname{font-size:20px;font-weight:800;letter-spacing:1.5px}
-.brandtag{font-size:9px;letter-spacing:1.4px;color:var(--muted)}
-.nav{display:flex;gap:24px;align-items:center}
-.nav a{font-size:12px;font-weight:700;color:var(--muted)}
-.nav a:hover{color:var(--green2)}
-.actions{display:flex;gap:8px}
-.btn{
- border:1px solid var(--border);background:var(--surface);
- color:var(--text);padding:9px 13px;border-radius:9px;
- font-size:11px;font-weight:700;
-}
-.btn.primary{background:var(--green);color:white;border-color:var(--green)}
-.btn.pink{background:var(--pink);color:#382235;border-color:var(--pink)}
+nav button:hover,.theme:hover{background:#315342}
 .hero{
- background:linear-gradient(115deg,#103b2c,#216c50);
- color:white;padding:65px 6% 55px;position:relative;overflow:hidden;
+ padding:55px 6%;background:linear-gradient(120deg,#10251d,#245b40);
+ color:white
 }
-.hero:before{
- content:"";position:absolute;width:420px;height:420px;
- border:1px solid #ffffff18;border-radius:50%;
- right:-110px;top:-250px;
- box-shadow:0 0 0 65px #ffffff08,0 0 0 130px #ffffff05;
+.hero h1{font-size:clamp(30px,5vw,55px);margin:0 0 12px}
+.hero p{max-width:650px;line-height:1.8;color:#d4e1d8}
+.searchbar{display:flex;max-width:650px;gap:8px;margin-top:25px}
+.searchbar input{
+ flex:1;min-width:0;padding:15px;border:0;border-radius:9px;
+ outline:none
 }
-.hero-inner{max-width:1250px;margin:auto;position:relative}
-.eyebrow{color:#f3b5d0;font-size:10px;font-weight:800;letter-spacing:3px}
-.hero h1{
- font:800 clamp(34px,5vw,58px)/1.12 Manrope;
- max-width:720px;margin:16px 0;
+.primary{background:#b7a16a;color:#14241b;border:0;
+ padding:13px 18px;border-radius:8px;font-weight:bold}
+main{max-width:1250px;margin:auto;padding:28px 5%}
+.section-title{display:flex;justify-content:space-between;
+ align-items:center;gap:10px;flex-wrap:wrap}
+h2{font-size:23px;margin:12px 0}
+.muted{color:var(--muted);font-size:13px;line-height:1.7}
+#map{height:430px;border-radius:13px;border:1px solid var(--line);
+ z-index:1}
+.panel{background:var(--panel);border:1px solid var(--line);
+ border-radius:13px;padding:18px;margin:18px 0}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}
+.controls input,.controls select{
+ background:var(--panel);color:var(--text);
+ border:1px solid var(--line);padding:11px;border-radius:8px;
+ min-width:150px
 }
-.hero p{max-width:600px;color:#d4e5d9;font-size:14px;line-height:1.8}
-.searchbox{
- max-width:660px;display:flex;background:white;
- padding:6px;border-radius:12px;margin-top:27px;
- box-shadow:0 10px 30px #0002;
-}
-.searchbox input{
- flex:1;border:0;outline:0;padding:13px;
- color:#26382e;min-width:0;font-size:13px;
-}
-.searchbox button{
- border:0;background:var(--pink);color:#392238;
- padding:0 20px;border-radius:8px;font-weight:800;
-}
-.quickstats{
- max-width:1250px;margin:auto;padding:0 6%;
- display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
-}
-.stat{
- background:var(--surface);border:1px solid var(--border);
- padding:17px 19px;border-radius:0 0 12px 12px;
- box-shadow:var(--shadow);
-}
-.stat strong{font-size:22px;color:var(--green2);display:block}
-.dark .stat strong{color:#8bd2a8}
-.stat span{font-size:10px;color:var(--muted)}
-.container{max-width:1250px;margin:auto;padding:35px 6%}
-.heading{
- display:flex;justify-content:space-between;align-items:end;
- gap:15px;margin-bottom:18px;
-}
-.heading h2{font:800 22px Manrope;margin:0}
-.heading p{font-size:11px;color:var(--muted);margin:6px 0 0}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
-.tab{
- background:var(--surface);border:1px solid var(--border);
- color:var(--muted);padding:9px 15px;border-radius:25px;
- font-size:11px;font-weight:700;
-}
-.tab.active{background:var(--green);color:white;border-color:var(--green)}
-.layout{display:grid;grid-template-columns:1.5fr .8fr;gap:17px}
-.panel{
- background:var(--surface);border:1px solid var(--border);
- border-radius:14px;overflow:hidden;box-shadow:var(--shadow);
-}
-.panelhead{
- padding:15px 17px;border-bottom:1px solid var(--border);
- display:flex;justify-content:space-between;align-items:center;
- gap:10px;
-}
-.panelhead h3{font-size:13px;margin:0}
-.panelhead span{font-size:10px;color:var(--muted)}
-#map{height:480px;background:#e4ede6}
-.mapnote{padding:12px 15px;font-size:10px;color:var(--muted)}
-.country-search{padding:12px;border-bottom:1px solid var(--border)}
-.country-search input{
- width:100%;padding:11px;border:1px solid var(--border);
- border-radius:8px;background:var(--bg);color:var(--text);
- outline:0;font-size:12px;
-}
-.country-list{height:430px;overflow:auto;padding:5px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:13px}
 .country{
- display:flex;gap:11px;align-items:center;
- padding:10px 8px;border-bottom:1px solid var(--border);
- cursor:pointer;border-radius:8px;
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:12px;padding:15px;cursor:pointer;
+ transition:.2s;min-width:0
 }
-.country:hover{background:var(--soft)}
-.flag{width:36px;flex-shrink:0}
-.flag img{width:32px;height:22px;object-fit:cover;border-radius:3px}
-.countryinfo{flex:1;min-width:0}
-.countryinfo strong{font-size:11px;display:block}
-.countryinfo small{font-size:10px;color:var(--muted)}
-.arrow{color:var(--muted)}
-.detail{margin-top:30px}
-.detailbody{padding:23px}
-.empty{text-align:center;padding:35px 12px;color:var(--muted);font-size:12px}
-.countryhero{
- display:flex;gap:20px;align-items:center;
- padding-bottom:20px;border-bottom:1px solid var(--border);
+.country:hover{transform:translateY(-3px);border-color:var(--green)}
+.country img{width:100%;height:105px;object-fit:cover;
+ border-radius:7px;background:var(--soft)}
+.country h3{font-size:15px;margin:12px 0 5px}
+.country p{font-size:12px;color:var(--muted);margin:0}
+.smallbtn{
+ border:1px solid var(--line);background:var(--soft);
+ color:var(--text);padding:8px 11px;border-radius:7px
 }
-.bigflag img{
- width:105px;max-height:75px;object-fit:contain;
- border-radius:5px;
-}
-.countryhero h2{font:800 25px Manrope;margin:0 0 6px}
-.countryhero p{font-size:11px;color:var(--muted);margin:4px 0}
-.infogrid{
- display:grid;grid-template-columns:repeat(4,1fr);
- gap:10px;margin:20px 0;
-}
-.infobox{
- padding:13px;background:var(--bg);
- border:1px solid var(--border);border-radius:9px;
- min-width:0;
-}
-.infobox small{font-size:9px;color:var(--muted);display:block;margin-bottom:7px}
-.infobox strong{font-size:12px;overflow-wrap:anywhere}
-.article{
- border-top:1px solid var(--border);padding-top:17px;margin-top:17px;
-}
-.article h3{font:700 15px Manrope;margin:0 0 10px}
-.article p{font-size:12px;color:var(--muted);line-height:1.85;margin:0}
-.gallery{
- display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
- margin-top:13px;
-}
-.gallery figure{margin:0;overflow:hidden;border-radius:9px;background:var(--bg)}
-.gallery img{width:100%;height:145px;object-fit:cover;display:block}
-.gallery figcaption{padding:8px;font-size:10px;color:var(--muted)}
-.sectiongap{margin-top:34px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.info-card{
- background:var(--surface);border:1px solid var(--border);
- border-radius:12px;padding:19px;
-}
-.info-card .number{color:var(--pink);font-size:11px;font-weight:800}
-.info-card h3{font-size:14px;margin:12px 0 7px}
-.info-card p{font-size:11px;color:var(--muted);line-height:1.7;margin:0}
-.comparebox{
- background:var(--surface);border:1px solid var(--border);
- border-radius:13px;padding:18px;
-}
-.compare-controls{display:flex;gap:10px;flex-wrap:wrap}
-.compare-controls select{
- flex:1;min-width:130px;padding:11px;
- background:var(--bg);color:var(--text);
- border:1px solid var(--border);border-radius:8px;
-}
-.compare-result{margin-top:15px}
-.compare-result table{width:100%;border-collapse:collapse;font-size:11px}
-.compare-result td,.compare-result th{
- padding:11px;border-bottom:1px solid var(--border);text-align:left;
-}
-.compare-result th{color:var(--muted)}
-.favorites{display:flex;flex-wrap:wrap;gap:8px}
-.favorite-tag{
- padding:8px 12px;background:var(--soft);border-radius:8px;
- font-size:11px;cursor:pointer;
-}
-.notice{
- margin-top:22px;padding:15px 17px;border-radius:10px;
- background:var(--soft);border:1px solid var(--border);
- color:var(--muted);font-size:10px;line-height:1.8;
-}
-footer{background:#123c2e;color:#dceae0;padding:30px 6%;margin-top:40px}
-.footerinner{
- max-width:1250px;margin:auto;display:flex;
- justify-content:space-between;gap:20px;align-items:center;
-}
-footer strong{font-size:18px;letter-spacing:2px;color:white}
-footer p{font-size:10px;color:#b4cdbd}
-.status{font-size:10px;color:var(--muted)}
-@media(max-width:850px){
- .nav{display:none}
- .layout{grid-template-columns:1fr}
- #map{height:370px}
- .country-list{height:290px}
- .infogrid{grid-template-columns:repeat(2,1fr)}
- .quickstats{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:540px){
- .top{height:62px;padding:0 4%}
- .brandname{font-size:17px}
- .hero{padding:45px 5%}
- .container{padding:27px 4%}
- .quickstats{padding:0 4%;gap:6px}
- .stat{padding:13px}
- .stat strong{font-size:19px}
- .cards{grid-template-columns:1fr}
- .gallery{grid-template-columns:1fr 1fr}
- .gallery img{height:115px}
- .footerinner{align-items:start;flex-direction:column}
- .countryhero h2{font-size:20px}
+.country-detail{display:none}
+.country-detail.active{display:block}
+.detail-head{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.detail-head img{width:160px;max-width:100%;border-radius:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:18px}
+.stat{background:var(--soft);padding:14px;border-radius:9px}
+.stat b{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}
+.stat span{font-size:16px;font-weight:bold;overflow-wrap:anywhere}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+#message{color:var(--muted);font-size:13px;margin:12px 0}
+footer{background:#10251d;color:#d4e1d8;padding:35px 6%;margin-top:45px}
+footer h2{color:white;letter-spacing:3px}
+footer p{max-width:700px;line-height:1.8;font-size:13px}
+.hidden{display:none!important}
+@media(max-width:650px){
+ header{align-items:flex-start;flex-direction:column}
+ nav{width:100%}
+ nav button{font-size:12px;padding:8px}
+ .hero{padding:40px 5%}
+ #map{height:330px}
+ .searchbar{flex-direction:column}
+ .searchbar button{width:100%}
 }
 </style>
 </head>
 
 <body>
-
-<header class="top">
- <a href="#" class="brand">
-  <div class="logo">S</div>
-  <div>
-   <div class="brandname">SANAFIL</div>
-   <div class="brandtag">WORLD ATLAS & EXPLORATION</div>
-  </div>
- </a>
- <nav class="nav">
-  <a href="#explore">Explore</a>
-  <a href="#countries">Countries</a>
-  <a href="#compare">Compare</a>
-  <a href="#about">About</a>
+<header>
+ <div class="brand">SANAFIL<small>EXPLORE · DISCOVER · UNDERSTAND</small></div>
+ <nav>
+  <button onclick="showPage('home')">Home</button>
+  <button onclick="showPage('countries')">Countries</button>
+  <button onclick="showPage('favorites')">Favorites</button>
+  <button onclick="showPage('compare')">Compare</button>
+  <button class="theme" onclick="toggleTheme()">◐</button>
  </nav>
- <div class="actions">
-  <button class="btn" id="themeBtn">☾</button>
- </div>
 </header>
 
 <section class="hero">
- <div class="hero-inner">
-  <div class="eyebrow">THE WORLD IS WAITING</div>
-  <h1>Explore every corner of our world.</h1>
-  <p>
-   Temukan negara, jelajahi peta, kenali budaya, dan pelajari
-   karakteristik geografis berbagai wilayah di seluruh dunia
-   melalui satu platform atlas digital.
-  </p>
-  <div class="searchbox">
-   <input id="mainSearch" placeholder="Cari negara, ibu kota, atau kode negara..." autocomplete="off">
-   <button onclick="searchCountry()">Explore ↗</button>
-  </div>
+ <h1>Discover Our World.</h1>
+ <p>Explore countries, geography, cultures, history, and knowledge from every corner of the world through one global encyclopedia.</p>
+ <div class="searchbar">
+  <input id="mainSearch" placeholder="Search a country, capital, or region..." onkeydown="if(event.key==='Enter')searchCountry()">
+  <button class="primary" onclick="searchCountry()">Explore</button>
  </div>
 </section>
-
-<div class="quickstats">
- <div class="stat"><strong id="statCountries">—</strong><span>NEGARA DAN WILAYAH</span></div>
- <div class="stat"><strong>5</strong><span>WILAYAH UTAMA</span></div>
- <div class="stat"><strong>1</strong><span>ATLAS INTERAKTIF</span></div>
- <div class="stat"><strong>24/7</strong><span>AKSES INFORMASI</span></div>
-</div>
 
 <main>
-<section class="container" id="explore">
- <div class="heading">
-  <div>
-   <h2>World Explorer</h2>
-   <p>Jelajahi bumi melalui peta geografis interaktif.</p>
-  </div>
-  <button class="btn" onclick="resetMap()">Reset view ↺</button>
+<section id="homePage">
+ <div class="section-title">
+  <div><h2>World Map</h2><p class="muted">Explore the world using the interactive map.</p></div>
  </div>
+ <div id="map"></div>
 
- <div class="tabs">
-  <button class="tab active" data-region="All">Semua</button>
-  <button class="tab" data-region="Asia">Asia</button>
-  <button class="tab" data-region="Europe">Eropa</button>
-  <button class="tab" data-region="Africa">Afrika</button>
-  <button class="tab" data-region="Americas">Amerika</button>
-  <button class="tab" data-region="Oceania">Oseania</button>
- </div>
-
- <div class="layout">
-  <div class="panel">
-   <div class="panelhead">
-    <h3>Interactive World Map</h3>
-    <span id="mapStatus">Menyiapkan peta...</span>
-   </div>
-   <div id="map"></div>
-   <div class="mapnote">
-    Peta menggunakan data geografis dan peta dasar. Klik negara untuk melihat profilnya.
-   </div>
-  </div>
-
-  <div class="panel" id="countries">
-   <div class="panelhead">
-    <h3>Country Directory</h3>
-    <span id="countLabel">Memuat...</span>
-   </div>
-   <div class="country-search">
-    <input id="countrySearch" placeholder="Cari negara atau ibu kota..." autocomplete="off">
-   </div>
-   <div class="country-list" id="countryList">
-    <div class="empty">Sedang memuat data...</div>
-   </div>
-  </div>
- </div>
-</section>
-
-<section class="container detail" id="profile">
- <div class="heading">
-  <div>
-   <h2>Country Profile</h2>
-   <p>Informasi geografis dan karakteristik negara.</p>
-  </div>
- </div>
  <div class="panel">
-  <div class="detailbody" id="detail">
-   <div class="empty">Pilih negara untuk membuka profil lengkapnya.</div>
+  <h2>Explore by Continent</h2>
+  <div class="controls" id="regionButtons">
+   <button class="smallbtn" onclick="filterRegion('All')">All</button>
+   <button class="smallbtn" onclick="filterRegion('Asia')">Asia</button>
+   <button class="smallbtn" onclick="filterRegion('Europe')">Europe</button>
+   <button class="smallbtn" onclick="filterRegion('Africa')">Africa</button>
+   <button class="smallbtn" onclick="filterRegion('Americas')">Americas</button>
+   <button class="smallbtn" onclick="filterRegion('Oceania')">Oceania</button>
   </div>
- </div>
-</section>
-
-<section class="container sectiongap" id="compare">
- <div class="heading">
-  <div>
-   <h2>Compare Countries</h2>
-   <p>Bandingkan karakteristik dua negara.</p>
-  </div>
- </div>
- <div class="comparebox">
-  <div class="compare-controls">
-   <select id="compareA"><option value="">Pilih negara pertama</option></select>
-   <select id="compareB"><option value="">Pilih negara kedua</option></select>
-   <button class="btn primary" onclick="compareCountries()">Bandingkan</button>
-  </div>
-  <div class="compare-result" id="compareResult"></div>
- </div>
-</section>
-
-<section class="container sectiongap">
- <div class="heading">
-  <div>
-   <h2>Saved Countries</h2>
-   <p>Negara yang kamu simpan untuk dijelajahi lagi.</p>
-  </div>
- </div>
- <div class="favorites" id="favorites">
-  <span class="status">Belum ada negara favorit.</span>
- </div>
-</section>
-
-<section class="container sectiongap" id="about">
- <div class="heading">
-  <div>
-   <h2>Explore Knowledge</h2>
-   <p>Berbagai aspek untuk memahami dunia.</p>
-  </div>
- </div>
- <div class="cards">
-  <article class="info-card">
-   <span class="number">01 / GEOGRAPHY</span>
-   <h3>Physical Geography</h3>
-   <p>Pelajari pegunungan, sungai, dataran, iklim, garis pantai, dan kondisi alam.</p>
-  </article>
-  <article class="info-card">
-   <span class="number">02 / DEMOGRAPHY</span>
-   <h3>Population & People</h3>
-   <p>Kenali persebaran penduduk, populasi, bahasa, dan karakteristik masyarakat.</p>
-  </article>
-  <article class="info-card">
-   <span class="number">03 / POLITICAL GEOGRAPHY</span>
-   <h3>Countries & Borders</h3>
-   <p>Pelajari wilayah negara, perbatasan, ibu kota, dan pembagian kawasan.</p>
-  </article>
-  <article class="info-card">
-   <span class="number">04 / ECONOMY</span>
-   <h3>Economy & Currency</h3>
-   <p>Kenali mata uang, kegiatan ekonomi, perdagangan, dan sumber daya.</p>
-  </article>
-  <article class="info-card">
-   <span class="number">05 / CULTURE</span>
-   <h3>Culture & Languages</h3>
-   <p>Jelajahi bahasa, tradisi, budaya, dan keragaman masyarakat dunia.</p>
-  </article>
-  <article class="info-card">
-   <span class="number">06 / DISCOVERY</span>
-   <h3>World Discovery</h3>
-   <p>Temukan lokasi, tempat terkenal, bentang alam, dan keunikan berbagai negara.</p>
-  </article>
  </div>
 
- <div class="notice">
-  <b>Informasi sumber data:</b><br>
-  Data dasar negara diambil dari REST Countries API.
-  Ringkasan artikel dan foto dicari melalui Wikimedia.
-  Peta menggunakan OpenStreetMap dan data batas negara.
-  Data dapat memiliki keterlambatan atau keterbatasan. Untuk
-  statistik resmi, gunakan lembaga statistik pemerintah dan organisasi
-  internasional sebagai rujukan tambahan.
- </div>
+ <div class="section-title"><h2>Featured Countries</h2>
+ <button class="smallbtn" onclick="showPage('countries')">View all</button></div>
+ <div class="grid" id="featured"></div>
 </section>
+
+<section id="countriesPage" class="hidden">
+ <h2>Countries of the World</h2>
+ <p class="muted">Find countries and explore their information.</p>
+ <div class="controls">
+  <input id="countrySearch" placeholder="Search country..." oninput="renderCountries()">
+  <select id="regionSelect" onchange="renderCountries()">
+   <option value="All">All continents</option>
+   <option>Asia</option><option>Europe</option><option>Africa</option>
+   <option>Americas</option><option>Oceania</option>
+  </select>
+ </div>
+ <div id="countryCount" class="muted"></div>
+ <div class="grid" id="countryGrid"></div>
+</section>
+
+<section id="favoritesPage" class="hidden">
+ <h2>Your Favorite Countries</h2>
+ <p class="muted">Countries you have saved for later.</p>
+ <div class="grid" id="favoriteGrid"></div>
+</section>
+
+<section id="comparePage" class="hidden">
+ <h2>Compare Countries</h2>
+ <p class="muted">Choose two countries to compare their information.</p>
+ <div class="controls">
+  <select id="compareA"></select>
+  <select id="compareB"></select>
+  <button class="primary" onclick="compareCountries()">Compare</button>
+ </div>
+ <div id="compareResult"></div>
+</section>
+
+<section id="detailPage" class="country-detail panel">
+ <button class="smallbtn" onclick="goBack()">← Back</button>
+ <div id="detailContent"></div>
+</section>
+<div id="message"></div>
 </main>
 
 <footer>
- <div class="footerinner">
-  <div>
-   <strong>SANAFIL</strong>
-   <p>Explore. Discover. Understand.</p>
-  </div>
-  <p>© 2026 SANAFIL — World Atlas & Exploration</p>
- </div>
+ <h2>SANAFIL</h2>
+ <p><b>Explore. Discover. Understand.</b></p>
+ <p>SANAFIL is a world encyclopedia platform designed to help people explore countries, geography, cultures, history, and global knowledge.</p>
+ <p>Discover detailed country profiles, interactive world maps, fascinating facts, and educational information from around the world.</p>
+ <p>Our mission is to make global knowledge easier to access, explore, and understand.</p>
+ <p>Explore the world. Expand your knowledge.</p>
+ <small>© 2026 SANAFIL. Educational World Encyclopedia.</small>
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const API="https://restcountries.com/v3.1/all?fields=name,cca2,cca3,capital,region,subregion,population,area,flags,latlng,languages,currencies,timezones,borders,maps,continents";
-const GEOJSON="https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson";
-const WIKI="https://en.wikipedia.org/api/rest_v1/page/summary/";
-const COMMONS="https://commons.wikimedia.org/w/api.php";
-
 let countries=[];
-let region="All";
-let map;
-let mapLayer;
-let selected=null;
-let saved=JSON.parse(localStorage.getItem("sanafil-favorites")||"[]");
+let favorites=JSON.parse(localStorage.getItem('sanafil_favorites')||'[]');
+let currentPage='home';
+let previousPage='home';
+let map=null;
+let markers=[];
 
 const $=id=>document.getElementById(id);
+const number=n=>n==null?'Not available':Number(n).toLocaleString('en-US');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const continent=c=>{
+ if(c.continents?.includes('North America')||c.continents?.includes('South America'))return 'Americas';
+ return c.region||'Other';
+};
 
-function clean(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+function showMessage(t){$('message').textContent=t;}
+function showPage(page){
+ currentPage=page;
+ ['home','countries','favorites','compare'].forEach(p=>{
+  $(p+'Page').classList.toggle('hidden',p!==page);
+ });
+ $('detailPage').classList.remove('active');
+ $('detailPage').style.display='none';
+ if(page==='countries')renderCountries();
+ if(page==='favorites')renderFavorites();
+ if(page==='compare')fillCompare();
+ if(page==='home'&&map)setTimeout(()=>map.invalidateSize(),100);
+ window.scrollTo({top:0,behavior:'smooth'});
 }
-function fmt(value){
- return value==null?"Tidak tersedia":new Intl.NumberFormat("id-ID").format(value);
-}
-function name(c){return c.name?.common||"Unknown"}
-function official(c){return c.name?.official||name(c)}
-function flag(c){return c.flags?.svg||c.flags?.png||""}
-function norm(s){
- return String(s||"").toLowerCase()
- .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
- .replace(/[^a-z0-9]/g,"");
-}
-function regionID(s){
- return ({Asia:"Asia",Europe:"Eropa",Africa:"Afrika",
- Americas:"Amerika",Oceania:"Oseania",Antarctic:"Antarktika"})[s]||s||"Tidak diketahui";
-}
-function getLanguages(c){
- return Object.values(c.languages||{}).join(", ")||"Tidak tersedia";
-}
-function getCurrency(c){
- return Object.values(c.currencies||{}).map(x=>x.name+" ("+(x.symbol||"")+")").join(", ")||"Tidak tersedia";
-}
-function getCapital(c){return (c.capital||[]).join(", ")||"Tidak tersedia"}
+function toggleTheme(){document.body.classList.toggle('dark');localStorage.setItem('sanafil_dark',document.body.classList.contains('dark'));}
+if(localStorage.getItem('sanafil_dark')==='true')document.body.classList.add('dark');
 
 async function loadCountries(){
+ showMessage('Loading world information...');
  try{
-  const r=await fetch(API);
-  if(!r.ok)throw new Error("Data negara tidak tersedia");
-  const data=await r.json();
-  countries=data.filter(c=>c.name?.common)
-   .sort((a,b)=>name(a).localeCompare(name(b)));
-  $("statCountries").textContent=countries.length+"+";
-  populateCompare();
+  const r=await fetch('https://restcountries.com/v3.1/all?fields=name,cca2,capital,region,subregion,population,area,flags,latlng,languages,currencies,timezones,continents,maps');
+  if(!r.ok)throw Error('Country data unavailable');
+  countries=await r.json();
+  countries.sort((a,b)=>a.name.common.localeCompare(b.name.common));
+  renderFeatured();
   renderCountries();
-  renderFavorites();
-  $("countLabel").textContent=countries.length+" data";
+  fillCompare();
+  initMap();
+  showMessage('World database loaded: '+countries.length+' countries and territories.');
  }catch(e){
-  $("countryList").innerHTML=
-   '<div class="empty">Gagal mengambil data negara. Periksa koneksi internet dan muat ulang halaman.</div>';
-  $("countLabel").textContent="Gagal memuat";
-  console.error(e);
+  showMessage('Could not load country data. Please check your internet connection and reload the page.');
  }
 }
-
-function filtered(){
- const q=norm($("countrySearch").value);
- return countries.filter(c=>{
-  const regionOK=region==="All"||c.region===region;
-  const hay=norm([name(c),official(c),getCapital(c),c.cca2,c.cca3].join(" "));
-  return regionOK&&hay.includes(q);
- });
+function card(c){
+ return `<article class="country" onclick="openCountry('${c.cca2}')">
+ <img src="${esc(c.flags?.png||'')}" alt="Flag of ${esc(c.name.common)}" loading="lazy">
+ <h3>${esc(c.name.common)}</h3>
+ <p>${esc(continent(c))} · ${esc(c.capital?.[0]||'No capital listed')}</p>
+ </article>`;
+}
+function renderFeatured(){
+ $('featured').innerHTML=countries.filter(c=>['ID','JP','US','GB','FR','AU','BR','EG'].includes(c.cca2)).map(card).join('');
 }
 function renderCountries(){
- const data=filtered();
- $("countLabel").textContent=data.length+" negara";
- if(!data.length){
-  $("countryList").innerHTML='<div class="empty">Negara tidak ditemukan. Coba kata pencarian lain.</div>';
-  return;
- }
- $("countryList").innerHTML=data.map(c=>`
-  <div class="country" onclick="openCountry('${clean(c.cca3)}')">
-   <div class="flag"><img src="${clean(c.flags?.png||"")}" alt="" loading="lazy"></div>
-   <div class="countryinfo">
-    <strong>${clean(name(c))}</strong>
-    <small>${clean(getCapital(c))} · ${clean(regionID(c.region))}</small>
-   </div>
-   <span class="arrow">›</span>
-  </div>
- `).join("");
-}
-$("countrySearch").addEventListener("input",renderCountries);
-
-document.querySelectorAll(".tab").forEach(b=>{
- b.addEventListener("click",()=>{
-  region=b.dataset.region;
-  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));
-  renderCountries();
+ if(!countries.length)return;
+ let q=($('countrySearch')?.value||'').toLowerCase().trim();
+ let region=$('regionSelect')?.value||'All';
+ let list=countries.filter(c=>{
+  let names=[c.name.common,c.name.official,c.capital?.join(' '),c.cca2].join(' ').toLowerCase();
+  return names.includes(q)&&(region==='All'||continent(c)===region);
  });
-});
-
+ $('countryCount').textContent=list.length+' results';
+ $('countryGrid').innerHTML=list.map(card).join('')||'<p>No countries found. Try another search.</p>';
+}
+function filterRegion(region){
+ showPage('countries');
+ $('regionSelect').value=region;
+ renderCountries();
+}
 function searchCountry(){
- const q=norm($("mainSearch").value);
+ let q=$('mainSearch').value.trim().toLowerCase();
  if(!q)return;
- const found=countries.find(c=>
-  [name(c),official(c),getCapital(c),c.cca2,c.cca3].some(v=>norm(v).includes(q))
- );
- if(found){
-  region="All";
-  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.region==="All"));
-  $("countrySearch").value="";
-  renderCountries();
-  openCountry(found.cca3);
- }else{
-  alert("Negara atau ibu kota tidak ditemukan. Periksa ejaan dan coba lagi.");
- }
+ let c=countries.find(c=>[c.name.common,c.name.official,c.cca2,...(c.capital||[])].some(v=>String(v).toLowerCase()===q));
+ if(!c)c=countries.find(c=>[c.name.common,c.name.official,...(c.capital||[])].some(v=>String(v).toLowerCase().includes(q)));
+ if(c)openCountry(c.cca2);
+ else{showPage('countries');$('countrySearch').value=q;renderCountries();showMessage('No exact match. Showing possible results.');}
 }
-$("mainSearch").addEventListener("keydown",e=>{
- if(e.key==="Enter")searchCountry();
-});
-
-function initMap(){
- if(!window.L){
-  $("mapStatus").textContent="Library peta gagal dimuat";
-  $("map").innerHTML='<div class="empty">Peta tidak dapat dimuat. Periksa koneksi internet.</div>';
-  return;
- }
- map=L.map("map",{worldCopyJump:true}).setView([18,0],2);
- L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
-  attribution:'&copy; OpenStreetMap contributors',
-  maxZoom:18
- }).addTo(map);
- $("mapStatus").textContent="Peta siap";
- loadBoundaries();
-}
-
-async function loadBoundaries(){
- try{
-  const r=await fetch(GEOJSON);
-  if(!r.ok)throw new Error("Batas negara gagal dimuat");
-  const geo=await r.json();
-  mapLayer=L.geoJSON(geo,{
-   style:()=>({color:"#ffffff",weight:1,fillColor:"#6eaa86",fillOpacity:.35}),
-   onEachFeature:(feature,layer)=>{
-    const p=feature.properties||{};
-    const label=p.ADMIN||p.name||p.NAME||"Negara";
-    layer.bindTooltip(clean(label),{sticky:true});
-    layer.on({
-     mouseover:()=>layer.setStyle({fillColor:"#e98ab5",fillOpacity:.8,weight:1.5}),
-     mouseout:()=>mapLayer.resetStyle(layer),
-     click:()=>mapSelect(label,p)
-    });
-   }
-  }).addTo(map);
- }catch(e){
-  $("mapStatus").textContent="Batas negara tidak tersedia";
-  console.error(e);
- }
-}
-
-function mapSelect(label,p){
- const candidates=[label,p.ADMIN,p.name,p.NAME,p.ISO_A3,p.ADM0_A3,p.SOV_A3];
- let found=countries.find(c=>candidates.some(v=>
-  norm(v)===norm(name(c))||norm(v)===norm(official(c))||
-  norm(v)===norm(c.cca3)
- ));
- const aliases={
-  unitedstates:"USA",
-  unitedstatesofamerica:"USA",
-  russia:"RUS",
-  southkorea:"KOR",
-  northkorea:"PRK",
-  iran:"IRN",
-  vietnam:"VNM",
-  laos:"LAO",
-  syria:"SYR",
-  tanzania:"TZA",
-  bolivia:"BOL",
-  venezuela:"VEN",
-  brunei:"BRN",
-  moldova:"MDA",
-  palestine:"PSE",
-  taiwan:"TWN",
-  czechia:"CZE",
-  ivorycoast:"CIV",
-  drcongo:"COD",
-  democraticrepublicofthecongo:"COD",
-  republicofthecongo:"COG"
- };
- if(!found){
-  const code=aliases[norm(label)];
-  if(code)found=countries.find(c=>c.cca3===code);
- }
- if(found)openCountry(found.cca3);
- else alert("Informasi negara belum tersedia untuk area yang dipilih.");
-}
-
-function resetMap(){if(map)map.setView([18,0],2)}
-
 function openCountry(code){
- const c=countries.find(x=>x.cca3===code);
+ let c=countries.find(x=>x.cca2===code);
  if(!c)return;
- selected=c;
- const isSaved=saved.includes(code);
- const latlng=c.latlng?.length?c.latlng.join(", "):"Tidak tersedia";
- $("detail").innerHTML=`
-  <div class="countryhero">
-   <div class="bigflag"><img src="${clean(flag(c))}" alt="Bendera ${clean(name(c))}"></div>
-   <div>
-    <h2>${clean(name(c))}</h2>
-    <p>${clean(official(c))}</p>
-    <p>${clean(regionID(c.region))} · ${clean(c.subregion||"Subwilayah tidak tersedia")}</p>
-    <button class="btn ${isSaved?"pink":"primary"}" onclick="toggleFavorite('${clean(code)}')">
-     ${isSaved?"♥ Tersimpan":"♡ Simpan negara"}
-    </button>
-   </div>
-  </div>
-  <div class="infogrid">
-   ${box("IBU KOTA",getCapital(c))}
-   ${box("POPULASI",fmt(c.population))}
-   ${box("LUAS WILAYAH",fmt(c.area)+" km²")}
-   ${box("KODE NEGARA",c.cca3)}
-   ${box("BAHASA",getLanguages(c))}
-   ${box("MATA UANG",getCurrency(c))}
-   ${box("ZONA WAKTU",(c.timezones||[]).join(", "))}
-   ${box("KOORDINAT",latlng)}
-  </div>
-  <div class="article">
-   <h3>Country Overview</h3>
-   <p id="wikiText">Sedang mengambil ringkasan informasi negara...</p>
-  </div>
-  <div class="article">
-   <h3>Geographical Information</h3>
-   <p>${clean(name(c))} terletak di kawasan ${clean(regionID(c.region))}, pada subwilayah ${clean(c.subregion||"yang belum tercatat")}. 
-   Luas wilayah yang tercatat adalah ${fmt(c.area)} kilometer persegi dengan jumlah penduduk ${fmt(c.population)}.
-   Koordinat geografis negara: ${clean(latlng)}.</p>
-  </div>
-  <div class="article">
-   <h3>Languages & Currency</h3>
-   <p>Bahasa yang tercatat: ${clean(getLanguages(c))}. Mata uang: ${clean(getCurrency(c))}.</p>
-  </div>
-  <div class="article">
-   <h3>Discover ${clean(name(c))}</h3>
-   <div class="gallery" id="photoGallery">
-    <div class="empty">Sedang mencari foto...</div>
-   </div>
-  </div>
-  <div class="article">
-   <h3>Explore on the map</h3>
-   <a class="btn primary" href="${clean(c.maps?.googleMaps||"https://www.google.com/maps")}" target="_blank" rel="noopener">Buka Google Maps ↗</a>
-   <a class="btn" href="https://en.wikipedia.org/wiki/${encodeURIComponent(name(c).replace(/ /g,"_"))}" target="_blank" rel="noopener">Wikipedia ↗</a>
-  </div>
- `;
- $("profile").scrollIntoView({behavior:"smooth"});
- if(map&&c.latlng?.length===2){
-  map.flyTo(c.latlng,4,{duration:1.1});
- }
- loadWiki(c);
- loadPhotos(c);
+ previousPage=currentPage;
+ ['homePage','countriesPage','favoritesPage','comparePage'].forEach(id=>$(id).classList.add('hidden'));
+ $('detailPage').style.display='block';
+ $('detailPage').classList.add('active');
+ let langs=Object.values(c.languages||{}).join(', ')||'Not available';
+ let money=Object.values(c.currencies||{}).map(x=>x.name+' ('+x.symbol+')').join(', ')||'Not available';
+ let isFav=favorites.includes(c.cca2);
+ $('detailContent').innerHTML=`
+ <div class="detail-head">
+ <img src="${esc(c.flags?.png||'')}" alt="Flag of ${esc(c.name.common)}">
+ <div><h1>${esc(c.name.common)}</h1>
+ <p class="muted">${esc(c.name.official)}</p>
+ <p>${esc(continent(c))} · ${esc(c.subregion||'')}</p></div>
+ </div>
+ <div class="stats">
+ <div class="stat"><b>CAPITAL</b><span>${esc(c.capital?.join(', ')||'Not available')}</span></div>
+ <div class="stat"><b>POPULATION</b><span>${number(c.population)}</span></div>
+ <div class="stat"><b>AREA</b><span>${number(c.area)} km²</span></div>
+ <div class="stat"><b>CONTINENT</b><span>${esc(continent(c))}</span></div>
+ <div class="stat"><b>LANGUAGES</b><span>${esc(langs)}</span></div>
+ <div class="stat"><b>CURRENCY</b><span>${esc(money)}</span></div>
+ <div class="stat"><b>TIME ZONES</b><span>${esc(c.timezones?.join(', ')||'Not available')}</span></div>
+ <div class="stat"><b>COUNTRY CODE</b><span>${esc(c.cca2)}</span></div>
+ </div>
+ <div class="detail-actions">
+ <button class="primary" onclick="toggleFavorite('${c.cca2}')">${isFav?'★ Remove favorite':'☆ Add favorite'}</button>
+ <button class="smallbtn" onclick="showWikipedia('${encodeURIComponent(c.name.common)}')">Read more on Wikipedia ↗</button>
+ <button class="smallbtn" onclick="showMapCountry('${c.cca2}')">Show on map</button>
+ </div>
+ <div id="wikiText" class="panel" style="margin-top:20px">
+ <h3>About this country</h3><p class="muted">Additional encyclopedia summary can be loaded from Wikipedia.</p>
+ </div>`;
+ window.scrollTo({top:0,behavior:'smooth'});
 }
-function box(label,value){
- return `<div class="infobox"><small>${clean(label)}</small><strong>${clean(value)}</strong></div>`;
-}
-
-async function loadWiki(c){
- const target=$("wikiText");
- if(!target)return;
- try{
-  const title=encodeURIComponent(name(c).replace(/ /g,"_"));
-  const r=await fetch(WIKI+title);
-  if(!r.ok)throw new Error("Ringkasan tidak ditemukan");
-  const data=await r.json();
-  if($("wikiText"))$("wikiText").textContent=data.extract||
-   "Ringkasan ensiklopedia belum tersedia untuk negara ini.";
- }catch(e){
-  if($("wikiText"))$("wikiText").textContent=
-   "Ringkasan ensiklopedia belum berhasil dimuat. Kamu dapat membuka artikel Wikipedia melalui tautan di bawah.";
- }
-}
-
-async function loadPhotos(c){
- const gallery=$("photoGallery");
- if(!gallery)return;
- try{
-  const query=encodeURIComponent(name(c)+" landmark city landscape");
-  const url=COMMONS+"?action=query&generator=search&gsrsearch="+query+
-   "&gsrnamespace=6&gsrlimit=9&prop=imageinfo&iiprop=url&iiurlwidth=600&format=json&origin=*";
-  const r=await fetch(url);
-  if(!r.ok)throw new Error("Galeri tidak tersedia");
-  const data=await r.json();
-  const pages=Object.values(data.query?.pages||{});
-  const images=pages.map(p=>({
-   title:p.title,
-   url:p.imageinfo?.[0]?.thumburl||p.imageinfo?.[0]?.url
-  })).filter(x=>x.url&&/\.(jpg|jpeg|png|webp)/i.test(x.url));
-  if(!images.length)throw new Error("Foto tidak ditemukan");
-  gallery.innerHTML=images.slice(0,9).map(img=>`
-   <figure>
-    <img src="${clean(img.url)}" loading="lazy" alt="${clean(img.title)}">
-    <figcaption>${clean(img.title.replace("File:",""))}</figcaption>
-   </figure>
-  `).join("");
- }catch(e){
-  gallery.innerHTML='<div class="empty">Foto belum berhasil dimuat. Coba kembali nanti.</div>';
- }
-}
-
+function goBack(){showPage(previousPage);}
 function toggleFavorite(code){
- if(saved.includes(code))saved=saved.filter(x=>x!==code);
- else saved.push(code);
- localStorage.setItem("sanafil-favorites",JSON.stringify(saved));
- renderFavorites();
- if(selected)openCountry(selected.cca3);
+ favorites=favorites.includes(code)?favorites.filter(x=>x!==code):[...favorites,code];
+ localStorage.setItem('sanafil_favorites',JSON.stringify(favorites));
+ openCountry(code);
 }
 function renderFavorites(){
- const el=$("favorites");
- const items=saved.map(code=>countries.find(c=>c.cca3===code)).filter(Boolean);
- if(!items.length){
-  el.innerHTML='<span class="status">Belum ada negara favorit.</span>';
-  return;
- }
- el.innerHTML=items.map(c=>
-  `<span class="favorite-tag" onclick="openCountry('${clean(c.cca3)}')">${clean(name(c))} ↗</span>`
- ).join("");
+ let list=countries.filter(c=>favorites.includes(c.cca2));
+ $('favoriteGrid').innerHTML=list.map(card).join('')||'<p class="muted">You have not saved any countries yet.</p>';
 }
-
-function populateCompare(){
- ["compareA","compareB"].forEach(id=>{
-  $(id).innerHTML='<option value="">Pilih negara</option>'+
-   countries.map(c=>`<option value="${clean(c.cca3)}">${clean(name(c))}</option>`).join("");
- });
+async function showWikipedia(name){
+ let box=$('wikiText');
+ box.innerHTML='<h3>About this country</h3><p class="muted">Loading summary...</p>';
+ try{
+  let r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+name);
+  if(!r.ok)throw Error();
+  let d=await r.json();
+  box.innerHTML=`<h3>${esc(d.title||'About this country')}</h3><p style="line-height:1.8">${esc(d.extract||'No summary available.')}</p>${d.content_urls?.desktop?.page?`<a target="_blank" rel="noopener" href="${esc(d.content_urls.desktop.page)}">Read full article ↗</a>`:''}`;
+ }catch(e){box.innerHTML='<p class="muted">The encyclopedia summary is temporarily unavailable.</p>';}
+}
+function fillCompare(){
+ if(!countries.length)return;
+ let opts=countries.map(c=>`<option value="${c.cca2}">${esc(c.name.common)}</option>`).join('');
+ $('compareA').innerHTML=opts;$('compareB').innerHTML=opts;
+ $('compareA').value='ID';$('compareB').value='JP';
 }
 function compareCountries(){
- const a=countries.find(c=>c.cca3===$("compareA").value);
- const b=countries.find(c=>c.cca3===$("compareB").value);
- if(!a||!b){alert("Pilih dua negara terlebih dahulu.");return}
- if(a.cca3===b.cca3){alert("Pilih dua negara yang berbeda.");return}
- const rows=[
-  ["Ibu kota",getCapital(a),getCapital(b)],
-  ["Wilayah",regionID(a.region),regionID(b.region)],
-  ["Populasi",fmt(a.population),fmt(b.population)],
-  ["Luas wilayah",fmt(a.area)+" km²",fmt(b.area)+" km²"],
-  ["Bahasa",getLanguages(a),getLanguages(b)],
-  ["Mata uang",getCurrency(a),getCurrency(b)],
-  ["Zona waktu",(a.timezones||[]).join(", "),(b.timezones||[]).join(", ")]
- ];
- $("compareResult").innerHTML=`
-  <table>
-   <thead><tr><th>Informasi</th><th>${clean(name(a))}</th><th>${clean(name(b))}</th></tr></thead>
-   <tbody>${rows.map(row=>`<tr>${row.map(v=>`<td>${clean(v)}</td>`).join("")}</tr>`).join("")}</tbody>
-  </table>`;
+ let a=countries.find(c=>c.cca2===$('compareA').value);
+ let b=countries.find(c=>c.cca2===$('compareB').value);
+ if(!a||!b)return;
+ $('compareResult').innerHTML=`
+ <div class="grid">
+ ${[a,b].map(c=>`<div class="panel">
+ <img style="width:100%;max-width:180px" src="${esc(c.flags?.png||'')}">
+ <h2>${esc(c.name.common)}</h2>
+ <p>Capital: <b>${esc(c.capital?.[0]||'N/A')}</b></p>
+ <p>Population: <b>${number(c.population)}</b></p>
+ <p>Area: <b>${number(c.area)} km²</b></p>
+ <p>Continent: <b>${esc(continent(c))}</b></p>
+ </div>`).join('')}
+ </div>`;
 }
-
-$("themeBtn").addEventListener("click",()=>{
- document.body.classList.toggle("dark");
- $("themeBtn").textContent=document.body.classList.contains("dark")?"☀":"☾";
- localStorage.setItem("sanafil-theme",document.body.classList.contains("dark")?"dark":"light");
-});
-if(localStorage.getItem("sanafil-theme")==="dark"){
- document.body.classList.add("dark");
- $("themeBtn").textContent="☀";
+function initMap(){
+ if(map||!window.L)return;
+ map=L.map('map').setView([20,0],2);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  attribution:'&copy; OpenStreetMap contributors',maxZoom:18
+ }).addTo(map);
+ countries.forEach(c=>{
+  if(c.latlng?.length===2){
+   let marker=L.marker(c.latlng).addTo(map);
+   marker.bindPopup(`<b>${esc(c.name.common)}</b><br><button onclick="openCountry('${c.cca2}')">View country</button>`);
+   markers.push(marker);
+  }
+ });
 }
-
-initMap();
+function showMapCountry(code){
+ let c=countries.find(x=>x.cca2===code);
+ if(!c?.latlng)return;
+ showPage('home');
+ setTimeout(()=>{
+  map.setView(c.latlng,5);
+  window.scrollTo({top:300,behavior:'smooth'});
+ },150);
+}
 loadCountries();
 </script>
 </body>
