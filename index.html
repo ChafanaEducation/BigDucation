@@ -3,188 +3,360 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SANAFIL | World Encyclopedia</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10251d">
+<title>SANAFIL — World Encyclopedia</title>
 <style>
-:root{--bg:#f3f6f2;--panel:#fff;--text:#17271e;--muted:#718078;--green:#1c6546;--soft:#e8f0e9;--line:#dce5dd}
-.dark{--bg:#101b16;--panel:#1b2922;--text:#edf4ee;--muted:#a3b2a8;--soft:#263a2e;--line:#34443a}
+:root{
+--bg:#f3f6f2;--panel:#fff;--text:#192a20;--muted:#718078;
+--green:#205d40;--dark:#10251d;--gold:#b9a36c;
+--soft:#e8f0e9;--line:#dce5dd
+}
+body.dark{
+--bg:#101a15;--panel:#1b2922;--text:#edf4ee;
+--muted:#a3b2a8;--soft:#263a2e;--line:#34443a
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{background:#10251d;color:white;padding:20px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-.brand{font-size:26px;font-weight:bold;letter-spacing:4px}
-.brand small{display:block;font-size:10px;color:#c6b47f;letter-spacing:3px;margin-top:5px}
-nav{display:flex;gap:8px;flex-wrap:wrap}
-button{cursor:pointer;font:inherit}
-nav button,.outline{background:transparent;color:inherit;border:1px solid #607568;padding:10px 13px;border-radius:8px}
-nav button:hover,.outline:hover{background:#315342;color:white}
-.hero{background:linear-gradient(120deg,#10251d,#245b40);padding:55px 6%;color:white}
-.hero h1{font-size:clamp(30px,5vw,52px);margin:0 0 12px}
-.hero p{line-height:1.8;max-width:650px;color:#d4e1d8}
-.search{display:flex;gap:8px;max-width:650px;margin-top:24px}
-input,select{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:13px;border-radius:8px;min-width:0}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{background:var(--dark);color:white;padding:17px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.logo{font-size:25px;font-weight:bold;letter-spacing:4px}
+.logo small{display:block;color:#c6b47f;font-size:9px;letter-spacing:3px;margin-top:4px}
+nav{display:flex;gap:7px;flex-wrap:wrap}
+nav button{background:transparent;color:white;border:1px solid #496356;border-radius:7px;padding:9px 12px}
+nav button:hover,nav button.active{background:#315342}
+.hero{background:linear-gradient(120deg,#10251d,#286044);color:white;padding:55px 6%}
+.hero h1{font-size:clamp(32px,5vw,54px);margin:0 0 12px}
+.hero p{max-width:680px;line-height:1.8;color:#d6e2d9}
+.search{display:flex;gap:8px;max-width:650px;margin-top:22px}
 .search input{flex:1;background:white;color:#17271e}
-.primary{background:#b7a16a;color:#17271e;border:0;padding:13px 18px;border-radius:8px;font-weight:bold}
-main{max-width:1250px;margin:auto;padding:28px 5%}
-section{margin-bottom:35px}
-h2{font-size:23px;margin:12px 0}
+input,select{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--panel);color:var(--text);min-width:0}
+.primary{background:var(--gold);color:#17271e;border:0;border-radius:8px;padding:12px 17px;font-weight:bold}
+main{max-width:1250px;margin:auto;padding:25px 5%}
+.page{display:none}
+.page.active{display:block}
+h2{font-size:23px;margin:13px 0}
+h3{font-size:17px}
 .muted{color:var(--muted);font-size:13px;line-height:1.7}
-#map{height:430px;width:100%;border-radius:12px;border:1px solid var(--line);z-index:1;background:#dce8e0}
-.panel{background:var(--panel);border:1px solid var(--line);padding:18px;border-radius:12px;margin:16px 0}
-.controls{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:13px}
-.country{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:13px;cursor:pointer;transition:.2s}
-.country:hover{transform:translateY(-3px);border-color:var(--green)}
-.country img{width:100%;height:105px;object-fit:cover;border-radius:7px}
-.country h3{font-size:15px;margin:11px 0 5px}
-.country p{font-size:12px;color:var(--muted)}
-.small{background:var(--soft);color:var(--text);border:1px solid var(--line);padding:9px 12px;border-radius:7px}
-.hidden{display:none!important}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0}
+#worldMap{width:100%;height:auto;display:block;background:#dce9e9;border-radius:12px;overflow:hidden}
+.map-wrap{background:#dce9e9;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.map-country{fill:#8eae91;stroke:#fff;stroke-width:.7;cursor:pointer;transition:fill .15s}
+.map-country:hover{fill:#d1b777}
+.fallback-land{fill:#8eae91;stroke:#fff;stroke-width:2}
+.map-label{font-size:12px;fill:#284537;font-weight:bold;pointer-events:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.subject,.country,.article{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;transition:.2s}
+.subject:hover,.country:hover,.article:hover{transform:translateY(-3px);border-color:var(--green)}
+.subject{cursor:pointer}
+.subject .symbol{font-size:26px;color:var(--green);font-weight:bold}
+.subject h3{margin:12px 0 7px}
+.country{cursor:pointer}
+.country img{width:100%;height:105px;object-fit:cover;border-radius:7px;background:var(--soft)}
+.country h3{margin:10px 0 5px}
+.article{cursor:pointer}
+.article h3{margin:8px 0}
+.tag{font-size:10px;color:var(--green);font-weight:bold;text-transform:uppercase;letter-spacing:1px}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}
+.controls input{flex:1;min-width:180px}
+.small{background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:9px 12px}
+.detail{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;margin:15px 0;line-height:1.85}
+.detail h1{font-size:30px}
+.detail h2{margin-top:28px}
+.detail p{line-height:1.9}
+.detail li{margin:8px 0}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:20px 0}
-.stat{background:var(--soft);padding:14px;border-radius:9px}
-.stat b{display:block;color:var(--muted);font-size:11px;margin-bottom:8px}
-.stat span{font-weight:bold;font-size:15px;overflow-wrap:anywhere}
-.detail-head{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-.detail-head img{width:160px;max-width:100%;border-radius:8px}
-#status{font-size:13px;color:var(--muted);margin:12px 0}
-footer{background:#10251d;color:#d4e1d8;padding:35px 6%;line-height:1.8}
-footer h2{letter-spacing:4px;color:white}
+.stat{background:var(--soft);padding:13px;border-radius:9px}
+.stat b{display:block;font-size:11px;color:var(--muted);margin-bottom:8px}
+.stat span{font-weight:bold;overflow-wrap:anywhere}
+#status{color:var(--muted);font-size:12px;margin:12px 0}
+footer{background:var(--dark);color:#d6e2d9;padding:35px 6%;line-height:1.8;margin-top:45px}
+footer h2{color:white;letter-spacing:4px}
+footer p{max-width:700px;font-size:13px}
+.hidden{display:none!important}
 a{color:var(--green)}
 .dark a{color:#a6d4b5}
-@media(max-width:600px){
+@media(max-width:650px){
  header{align-items:flex-start;flex-direction:column}
+ nav button{font-size:11px;padding:8px}
+ .hero{padding:40px 5%}
  .search{flex-direction:column}
  .search button{width:100%}
- #map{height:330px}
+ .detail h1{font-size:24px}
 }
 </style>
 </head>
 <body>
 
 <header>
- <div class="brand">SANAFIL<small>EXPLORE · DISCOVER · UNDERSTAND</small></div>
+ <div class="logo">SANAFIL<small>EXPLORE · DISCOVER · UNDERSTAND</small></div>
  <nav>
-  <button onclick="page('home')">Beranda</button>
-  <button onclick="page('countries')">Negara</button>
-  <button onclick="page('favorites')">Favorit</button>
-  <button onclick="page('compare')">Bandingkan</button>
+  <button onclick="showPage('home')" class="active" id="nav-home">Home</button>
+  <button onclick="showPage('map')" id="nav-map">World Map</button>
+  <button onclick="showPage('learn')" id="nav-learn">Education</button>
+  <button onclick="showPage('countries')" id="nav-countries">Countries</button>
+  <button onclick="showPage('favorites')" id="nav-favorites">Favorites</button>
   <button onclick="toggleDark()">◐</button>
  </nav>
 </header>
 
-<div class="hero">
- <h1>Jelajahi Dunia.</h1>
- <p>Temukan negara, geografi, budaya, sejarah, dan berbagai pengetahuan dari seluruh dunia dalam satu ensiklopedia.</p>
+<section class="hero">
+ <h1>Explore the World.</h1>
+ <p>Discover countries, understand geography, explore history, and learn about our planet through a global educational encyclopedia.</p>
  <div class="search">
-  <input id="mainSearch" placeholder="Cari negara, ibu kota, atau kode negara..." onkeydown="if(event.key==='Enter')searchMain()">
-  <button class="primary" onclick="searchMain()">Jelajahi</button>
+  <input id="globalSearch" placeholder="Search countries, capitals, or lessons..." onkeydown="if(event.key==='Enter')globalSearch()">
+  <button class="primary" onclick="globalSearch()">Search</button>
  </div>
-</div>
-
-<main>
-<section id="home">
- <h2>Peta Dunia Interaktif</h2>
- <p class="muted">Pilih penanda pada peta untuk melihat informasi negara.</p>
- <div id="map"></div>
-
- <div class="panel">
-  <h2>Jelajahi berdasarkan benua</h2>
-  <div class="controls">
-   <button class="small" onclick="filterRegion('All')">Semua</button>
-   <button class="small" onclick="filterRegion('Asia')">Asia</button>
-   <button class="small" onclick="filterRegion('Europe')">Eropa</button>
-   <button class="small" onclick="filterRegion('Africa')">Afrika</button>
-   <button class="small" onclick="filterRegion('Americas')">Amerika</button>
-   <button class="small" onclick="filterRegion('Oceania')">Oseania</button>
-  </div>
- </div>
-
- <h2>Negara pilihan</h2>
- <div id="featured" class="grid"></div>
 </section>
 
-<section id="countries" class="hidden">
- <h2>Negara-negara di Dunia</h2>
- <p class="muted">Cari negara berdasarkan nama, ibu kota, atau kode negara.</p>
+<main>
+
+<!-- HOME -->
+<section class="page active" id="home">
+ <h2>Welcome to SANAFIL</h2>
+ <p class="muted">A place to discover the world and expand your knowledge.</p>
+
+ <div class="grid">
+  <div class="panel"><div class="tag">Explore</div><h2>World Map</h2><p class="muted">Explore continents and countries around the world.</p><button class="primary" onclick="showPage('map')">Open map</button></div>
+  <div class="panel"><div class="tag">Learn</div><h2>Education Center</h2><p class="muted">Study different subjects with educational articles.</p><button class="primary" onclick="showPage('learn')">Start learning</button></div>
+  <div class="panel"><div class="tag">Discover</div><h2>Country Encyclopedia</h2><p class="muted">Find country profiles and basic information.</p><button class="primary" onclick="showPage('countries')">Explore countries</button></div>
+ </div>
+
+ <h2>Popular learning topics</h2>
+ <div class="grid" id="homeSubjects"></div>
+
+ <h2>Explore the world</h2>
+ <div class="map-wrap">
+  <svg id="homeMap" viewBox="0 0 1000 500" role="img" aria-label="Illustrated world map">
+   <rect width="1000" height="500" fill="#dce9e9"/>
+   <g class="fallback-land">
+    <path d="M80 100 L120 60 190 48 235 85 270 115 250 150 210 170 200 210 160 235 135 205 105 180 75 140Z"/>
+    <path d="M235 230 L270 245 290 300 275 360 245 430 220 380 215 320Z"/>
+    <path d="M420 95 L470 70 520 80 555 110 535 145 495 155 465 135 430 145Z"/>
+    <path d="M480 160 L530 145 575 180 585 245 555 310 525 350 490 300 470 240Z"/>
+    <path d="M540 90 L610 65 700 80 760 110 830 100 900 135 920 180 870 210 810 190 770 220 710 195 670 220 620 180 580 150Z"/>
+    <path d="M730 240 L780 225 835 245 860 290 825 330 770 315 740 280Z"/>
+    <path d="M850 360 L900 350 935 380 920 420 875 420Z"/>
+   </g>
+   <text x="500" y="475" text-anchor="middle" fill="#42665b" font-size="14">Illustrated world map · Interactive country map loads below</text>
+  </svg>
+ </div>
+ <p class="muted">The detailed political map is loaded below when the country boundary data is available.</p>
+</section>
+
+<!-- MAP -->
+<section class="page" id="map">
+ <h2>Interactive World Map</h2>
+ <p class="muted">Choose a country on the map to open its profile. Use the search box to find a location.</p>
  <div class="controls">
-  <input id="countrySearch" placeholder="Cari negara atau ibu kota..." oninput="renderCountries()">
-  <select id="region" onchange="renderCountries()">
-   <option value="All">Semua benua</option>
+  <input id="mapSearch" placeholder="Search a country..." onkeydown="if(event.key==='Enter')searchCountry('mapSearch')">
+  <button class="primary" onclick="searchCountry('mapSearch')">Find</button>
+ </div>
+ <div class="map-wrap">
+  <svg id="worldMap" viewBox="0 0 1000 500" role="img" aria-label="Interactive political world map">
+   <rect width="1000" height="500" fill="#dce9e9"/>
+   <g id="mapFallback" class="fallback-land">
+    <path d="M80 100 L120 60 190 48 235 85 270 115 250 150 210 170 200 210 160 235 135 205 105 180 75 140Z"/>
+    <path d="M235 230 L270 245 290 300 275 360 245 430 220 380 215 320Z"/>
+    <path d="M420 95 L470 70 520 80 555 110 535 145 495 155 465 135 430 145Z"/>
+    <path d="M480 160 L530 145 575 180 585 245 555 310 525 350 490 300 470 240Z"/>
+    <path d="M540 90 L610 65 700 80 760 110 830 100 900 135 920 180 870 210 810 190 770 220 710 195 670 220 620 180 580 150Z"/>
+    <path d="M730 240 L780 225 835 245 860 290 825 330 770 315 740 280Z"/>
+    <path d="M850 360 L900 350 935 380 920 420 875 420Z"/>
+   </g>
+   <g id="mapCountries"></g>
+  </svg>
+ </div>
+ <p id="mapStatus" class="muted">Loading country boundaries...</p>
+ <div class="panel">
+  <h3>Map guide</h3>
+  <p class="muted">The map uses geographic country boundaries. Select a country to open its encyclopedia profile. If the detailed map service is unavailable, the illustrated world map remains visible.</p>
+ </div>
+</section>
+
+<!-- EDUCATION -->
+<section class="page" id="learn">
+ <h2>Education Center</h2>
+ <p class="muted">Explore subjects and read educational lessons.</p>
+ <div class="controls">
+  <input id="lessonSearch" placeholder="Search educational lessons..." oninput="renderLessons()">
+ </div>
+ <div id="subjectGrid" class="grid"></div>
+ <h2>All lessons</h2>
+ <div id="lessonGrid" class="grid"></div>
+</section>
+
+<!-- COUNTRIES -->
+<section class="page" id="countries">
+ <h2>World Countries</h2>
+ <p class="muted">Search by country name, capital, or country code.</p>
+ <div class="controls">
+  <input id="countrySearch" placeholder="Search country..." oninput="renderCountries()">
+  <select id="regionFilter" onchange="renderCountries()">
+   <option value="All">All regions</option>
    <option value="Asia">Asia</option>
-   <option value="Europe">Eropa</option>
-   <option value="Africa">Afrika</option>
-   <option value="Americas">Amerika</option>
-   <option value="Oceania">Oseania</option>
+   <option value="Europe">Europe</option>
+   <option value="Africa">Africa</option>
+   <option value="Americas">Americas</option>
+   <option value="Oceania">Oceania</option>
   </select>
  </div>
- <p id="count" class="muted"></p>
+ <p id="countryCount" class="muted"></p>
  <div id="countryGrid" class="grid"></div>
 </section>
 
-<section id="favorites" class="hidden">
- <h2>Negara Favorit</h2>
- <p class="muted">Kumpulan negara yang kamu simpan.</p>
+<!-- FAVORITES -->
+<section class="page" id="favorites">
+ <h2>Saved Favorites</h2>
+ <p class="muted">Your saved countries and learning materials.</p>
  <div id="favoriteGrid" class="grid"></div>
 </section>
 
-<section id="compare" class="hidden">
- <h2>Bandingkan Negara</h2>
- <div class="controls">
-  <select id="compareA"></select>
-  <select id="compareB"></select>
-  <button class="primary" onclick="compare()">Bandingkan</button>
- </div>
- <div id="compareResult"></div>
+<!-- ARTICLE DETAIL -->
+<section class="page" id="articlePage">
+ <button class="small" onclick="showPage('learn')">← Back to education</button>
+ <article id="articleContent" class="detail"></article>
 </section>
 
-<section id="detail" class="hidden">
- <button class="small" onclick="page(previousPage)">← Kembali</button>
- <div id="detailContent" class="panel"></div>
+<!-- COUNTRY DETAIL -->
+<section class="page" id="countryPage">
+ <button class="small" onclick="showPage('countries')">← Back to countries</button>
+ <div id="countryContent" class="detail"></div>
 </section>
 
-<div id="status">Sedang memuat database negara...</div>
+<div id="status" class="muted">Preparing SANAFIL...</div>
 </main>
 
 <footer>
  <h2>SANAFIL</h2>
  <b>Explore. Discover. Understand.</b>
- <p>SANAFIL adalah platform ensiklopedia dunia yang dirancang untuk membantu orang menjelajahi negara, geografi, budaya, sejarah, dan pengetahuan global.</p>
- <p>Temukan profil negara, peta dunia interaktif, fakta menarik, dan informasi pendidikan dari berbagai belahan dunia.</p>
- <p>Misi kami adalah membuat pengetahuan global lebih mudah diakses, dijelajahi, dan dipahami.</p>
+ <p>SANAFIL is a world encyclopedia and educational platform designed to help people explore countries, geography, cultures, history, science, and global knowledge.</p>
+ <p>Our mission is to make global knowledge easier to access, explore, and understand.</p>
  <small>© 2026 SANAFIL. World Encyclopedia.</small>
 </footer>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-let countries=[];
-let map=null;
-let markers=[];
-let previousPage='home';
-let favorites=JSON.parse(localStorage.getItem('sanafil_favorites')||'[]');
-
 const $=id=>document.getElementById(id);
-const fmt=n=>n==null?'Tidak tersedia':Number(n).toLocaleString('id-ID');
-const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function status(t){$('status').textContent=t}
-function regionName(c){
- if(c.region==='Americas')return 'Americas';
- return c.region||'Other';
-}
-function aliases(c){
- return [
-  c.name.common,c.name.official,c.cca2,c.cca3,
-  ...(c.capital||[])
- ].join(' ').toLowerCase();
-}
-function page(name){
- ['home','countries','favorites','compare','detail'].forEach(x=>$(x).classList.add('hidden'));
- $(name).classList.remove('hidden');
- if(name!=='detail')previousPage=name;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n==null?'Unavailable':Number(n).toLocaleString();
+let countries=[];
+let favorites=JSON.parse(localStorage.getItem('sanafil_favorites')||'[]');
+let geoReady=false;
+
+const lessons=[
+{subject:'Geography',symbol:'01',title:'The Seven Continents',desc:'Learn about the seven major continental landmasses.',body:[
+'Continents are large continuous areas of land on Earth. The commonly taught model divides the world into seven continents.',
+'Asia is the largest continent by land area and population. Africa is known for its great geographic diversity. North America and South America form the American continents.',
+'Antarctica surrounds the South Pole and is covered largely by ice. Europe and Oceania are also part of the seven-continent model.',
+'Continents are important for understanding climate, ecosystems, human settlement, and the distribution of natural resources.'
+]},
+{subject:'Geography',symbol:'01',title:'Latitude and Longitude',desc:'Understand how locations are measured on Earth.',body:[
+'Latitude describes how far north or south a place is from the Equator. The Equator is at zero degrees latitude.',
+'Longitude describes how far east or west a location is from the Prime Meridian, which passes through Greenwich in the United Kingdom.',
+'Latitude and longitude work together to identify locations using geographic coordinates.',
+'These coordinates are used in maps, navigation, weather forecasting, and geographic research.'
+]},
+{subject:'History',symbol:'02',title:'What Is History?',desc:'Discover how people study the past.',body:[
+'History is the study of past events and human experiences. Historians use evidence to understand how societies changed over time.',
+'Historical evidence includes written documents, photographs, buildings, tools, inscriptions, and oral accounts.',
+'Historians compare different sources because each source may show only one part of an event.',
+'Studying history helps people understand cultural change, technology, conflicts, cooperation, and the development of societies.'
+]},
+{subject:'History',symbol:'02',title:'Ancient Civilizations',desc:'Explore the development of early societies.',body:[
+'Ancient civilizations developed in different regions of the world. Many grew near rivers, where water and fertile soil supported farming.',
+'Mesopotamia developed between the Tigris and Euphrates rivers. Ancient Egypt grew along the Nile River.',
+'The Indus Valley civilization developed in South Asia, while early Chinese civilization grew around major river systems.',
+'These societies developed cities, systems of writing, trade, architecture, and forms of government.'
+]},
+{subject:'Astronomy',symbol:'03',title:'The Solar System',desc:'Learn about the Sun and the planets.',body:[
+'The Solar System consists of the Sun and all objects that are gravitationally bound to it.',
+'Eight planets orbit the Sun: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune.',
+'The inner planets are mostly rocky. The outer planets are much larger and include gas giants and ice giants.',
+'Asteroids, comets, dwarf planets, and many smaller objects are also part of the Solar System.'
+]},
+{subject:'Astronomy',symbol:'03',title:'The Moon and Its Phases',desc:'Understand why the Moon appears to change shape.',body:[
+'The Moon is Earth’s natural satellite. It travels around Earth while reflecting sunlight.',
+'The Moon does not produce its own visible light. We see the part illuminated by the Sun.',
+'As the Moon moves around Earth, the visible illuminated portion changes. This creates the familiar phases: new moon, crescent, quarter, gibbous, and full moon.',
+'The lunar cycle takes approximately 29.5 days.'
+]},
+{subject:'Science',symbol:'04',title:'The Scientific Method',desc:'Discover how scientific investigations work.',body:[
+'Science is a systematic way of studying the natural world through observation and investigation.',
+'A scientific investigation often begins with a question. Researchers gather information, develop a hypothesis, and design a way to test it.',
+'Observations and measurements are recorded and analyzed. Results help researchers decide whether their hypothesis is supported.',
+'Scientific knowledge can change when new evidence becomes available.'
+]},
+{subject:'Science',symbol:'04',title:'States of Matter',desc:'Learn about solids, liquids, and gases.',body:[
+'Matter is anything that has mass and occupies space. Matter commonly exists as a solid, liquid, or gas.',
+'Solids generally have a fixed shape and volume. Liquids have a fixed volume but take the shape of their container.',
+'Gases spread out to fill their container. Their particles are generally farther apart than particles in solids and liquids.',
+'Heating and cooling can change matter from one state to another.'
+]},
+{subject:'Biology',symbol:'05',title:'The Cell',desc:'Explore the basic unit of living organisms.',body:[
+'The cell is the basic structural and functional unit of living organisms.',
+'Some organisms consist of one cell, while plants, animals, and many other organisms are made of many cells.',
+'Cells contain structures that perform different functions. The nucleus stores genetic information in many eukaryotic cells.',
+'Cell membranes help control what enters and leaves a cell.'
+]},
+{subject:'Biology',symbol:'05',title:'Ecosystems',desc:'Understand relationships between living things and their environment.',body:[
+'An ecosystem includes living organisms and the non-living environment with which they interact.',
+'Plants and some other organisms are producers because they can make food using energy from sunlight or chemical reactions.',
+'Consumers obtain energy by eating other organisms. Decomposers break down dead material and recycle nutrients.',
+'Ecosystems depend on interactions among organisms, water, soil, air, and climate.'
+]},
+{subject:'Technology',symbol:'06',title:'How the Internet Works',desc:'Learn the basics of the global network.',body:[
+'The Internet is a worldwide network of connected computer networks that communicate using agreed technical standards.',
+'When a device accesses a website, it sends requests through networks to a server that provides the requested information.',
+'Domain names help people reach websites without needing to remember numerical IP addresses.',
+'The Internet supports communication, education, research, entertainment, and many digital services.'
+]},
+{subject:'Technology',symbol:'06',title:'Artificial Intelligence',desc:'Understand the basics of AI systems.',body:[
+'Artificial intelligence is a field of computing focused on creating systems that perform tasks associated with human intelligence.',
+'Some AI systems recognize patterns in data, process language, classify images, or make predictions.',
+'Machine learning is an approach in which a system learns patterns from examples rather than relying only on manually written rules.',
+'AI systems can make mistakes, so important information should be checked against reliable sources.'
+]},
+{subject:'Economics',symbol:'07',title:'What Is Economics?',desc:'Discover how people and societies use resources.',body:[
+'Economics studies how individuals and societies make choices about resources, production, and consumption.',
+'Resources are limited, while human wants can be numerous. This creates the need to make choices.',
+'Supply describes how much of a product sellers are willing to offer. Demand describes how much buyers are willing to purchase.',
+'Markets, governments, households, and businesses all play roles in economic activity.'
+]},
+{subject:'Environment',symbol:'08',title:'Climate Change',desc:'Understand long-term changes in Earth’s climate.',body:[
+'Climate refers to the long-term patterns of temperature, rainfall, and other atmospheric conditions in a region.',
+'The current warming trend is primarily driven by human activities that increase greenhouse gases in the atmosphere.',
+'Impacts can include rising sea levels, changing rainfall patterns, heat extremes, and pressure on ecosystems.',
+'Reducing greenhouse gas emissions and adapting to changing conditions are important parts of climate action.'
+]},
+{subject:'Environment',symbol:'08',title:'Biodiversity',desc:'Learn why the variety of life matters.',body:[
+'Biodiversity refers to the variety of life, including diversity within species, between species, and among ecosystems.',
+'Healthy biodiversity supports food systems, pollination, soil health, clean water, and ecosystem stability.',
+'Habitat loss, pollution, invasive species, overexploitation, and climate change can threaten biodiversity.',
+'Conservation efforts include protecting habitats, restoring ecosystems, and using natural resources responsibly.'
+]}
+];
+
+const subjects=[
+['Geography','01','Earth, maps, countries, and physical landscapes.'],
+['History','02','Civilizations, historical events, and human societies.'],
+['Astronomy','03','Space, stars, planets, and the universe.'],
+['Science','04','Scientific ideas and the natural world.'],
+['Biology','05','Living organisms, cells, and ecosystems.'],
+['Technology','06','Computers, digital systems, and innovation.'],
+['Economics','07','Resources, markets, and economic systems.'],
+['Environment','08','Climate, biodiversity, and sustainability.']
+];
+
+function showPage(name){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $(name).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ if($('nav-'+name))$('nav-'+name).classList.add('active');
+ window.scrollTo({top:0,behavior:'smooth'});
+ if(name==='map'&&geoReady)drawMap();
  if(name==='countries')renderCountries();
  if(name==='favorites')renderFavorites();
- if(name==='compare')fillCompare();
- if(name==='home'&&map)setTimeout(()=>map.invalidateSize(),200);
- window.scrollTo({top:0,behavior:'smooth'});
 }
 function toggleDark(){
  document.body.classList.toggle('dark');
@@ -192,180 +364,219 @@ function toggleDark(){
 }
 if(localStorage.getItem('sanafil_dark')==='true')document.body.classList.add('dark');
 
-async function loadDatabase(){
- status('Menghubungkan ke database negara...');
- try{
-  let response=await fetch('https://restcountries.com/v3.1/all?fields=name,cca2,cca3,capital,region,subregion,population,area,flags,latlng,languages,currencies,timezones,continents,maps');
-  if(!response.ok)throw Error('HTTP '+response.status);
-  let data=await response.json();
-  if(!Array.isArray(data)||data.length<100)throw Error('Data tidak lengkap');
-  countries=data.sort((a,b)=>a.name.common.localeCompare(b.name.common));
-  status('Database berhasil dimuat: '+countries.length+' negara dan wilayah.');
-  renderFeatured();
-  renderCountries();
-  fillCompare();
-  initMap();
- }catch(error){
-  status('Database gagal dimuat. Periksa koneksi internet, lalu muat ulang website. Detail: '+error.message);
- }
+function renderSubjects(){
+ $('homeSubjects').innerHTML=subjects.slice(0,4).map(s=>`
+ <div class="subject" onclick="openSubject('${s[0]}')">
+ <div class="symbol">${s[1]}</div><h3>${s[0]}</h3><p class="muted">${s[2]}</p>
+ </div>`).join('');
+ $('subjectGrid').innerHTML=subjects.map(s=>`
+ <div class="subject" onclick="openSubject('${s[0]}')">
+ <div class="symbol">${s[1]}</div><h3>${s[0]}</h3><p class="muted">${s[2]}</p>
+ <p class="tag">${lessons.filter(l=>l.subject===s[0]).length} available lessons</p>
+ </div>`).join('');
+ renderLessons();
 }
-
-function card(c){
- return `<article class="country" onclick="openCountry('${safe(c.cca2)}')">
- <img src="${safe(c.flags?.png||'')}" alt="Bendera ${safe(c.name.common)}" loading="lazy">
- <h3>${safe(c.name.common)}</h3>
- <p>${safe(regionName(c))} · ${safe(c.capital?.[0]||'Ibu kota tidak tersedia')}</p>
- </article>`;
+function renderLessons(){
+ let q=($('lessonSearch').value||'').toLowerCase();
+ let list=lessons.filter(l=>(l.title+' '+l.subject+' '+l.desc).toLowerCase().includes(q));
+ $('lessonGrid').innerHTML=list.map((l,i)=>`
+ <div class="article" onclick="openLesson(${lessons.indexOf(l)})">
+ <div class="tag">${l.subject}</div><h3>${l.title}</h3>
+ <p class="muted">${l.desc}</p>
+ <button class="small">Read lesson →</button>
+ </div>`).join('')||'<p>No lessons found.</p>';
 }
-function renderFeatured(){
- let ids=['ID','JP','US','GB','FR','AU','BR','EG'];
- $('featured').innerHTML=countries.filter(c=>ids.includes(c.cca2)).map(card).join('');
+function openSubject(name){
+ $('lessonSearch').value='';
+ $('lessonGrid').innerHTML=lessons.filter(l=>l.subject===name).map(l=>`
+ <div class="article" onclick="openLesson(${lessons.indexOf(l)})">
+ <div class="tag">${l.subject}</div><h3>${l.title}</h3>
+ <p class="muted">${l.desc}</p><button class="small">Read lesson →</button>
+ </div>`).join('')||'<p>Lessons coming soon.</p>';
+ showPage('learn');
 }
-function renderCountries(){
- if(!countries.length)return;
- let q=($('countrySearch').value||'').trim().toLowerCase();
- let r=$('region').value;
- let results=countries.filter(c=>
-  aliases(c).includes(q)&&(r==='All'||regionName(c)===r)
- );
- $('count').textContent=results.length+' hasil ditemukan';
- $('countryGrid').innerHTML=results.map(card).join('')||'<p>Tidak ada hasil yang cocok.</p>';
+function openLesson(i){
+ let l=lessons[i];
+ $('articleContent').innerHTML=`
+ <div class="tag">${l.subject} · EDUCATION</div>
+ <h1>${l.title}</h1><p class="muted">${l.desc}</p>
+ ${l.body.map((p,i)=>`<h2>${i===0?'Introduction':'Section '+(i+1)}</h2><p>${p}</p>`).join('')}
+ <div class="panel"><b>Remember</b><p class="muted">Learning is a process of asking questions, understanding ideas, and checking information using reliable sources.</p></div>
+ <button class="primary" onclick="saveLesson(${i})">☆ Save lesson</button>`;
+ showPage('articlePage');
 }
-function filterRegion(r){
- page('countries');
- $('region').value=r;
- $('countrySearch').value='';
+function saveLesson(i){
+ let key='lesson-'+i;
+ if(!favorites.includes(key))favorites.push(key);
+ localStorage.setItem('sanafil_favorites',JSON.stringify(favorites));
+ alert('Lesson saved to favorites.');
+}
+function globalSearch(){
+ let q=$('globalSearch').value.trim().toLowerCase();
+ if(!q)return;
+ let lessonIndex=lessons.findIndex(l=>(l.title+' '+l.subject).toLowerCase().includes(q));
+ if(lessonIndex>=0){openLesson(lessonIndex);return;}
+ showPage('countries');
+ $('countrySearch').value=q;
  renderCountries();
 }
-function searchMain(){
- let q=$('mainSearch').value.trim().toLowerCase();
- if(!q)return;
+
+function countryRegion(c){
+ if(c.region==='Americas')return 'Americas';
+ return c.region||'Other';
+}
+function renderCountries(){
  if(!countries.length){
-  status('Database belum siap. Tunggu hingga selesai dimuat.');
-  return;
+ $('countryCount').textContent='Country database is still loading.';
+ return;
  }
- // Alias kota yang umum dicari
- const cityAliases={
-  jakarta:'ID',tokyo:'JP',london:'GB',paris:'FR',
-  washington:'US','new york':'US','kuala lumpur':'MY',
-  bangkok:'TH',singapore:'SG','new delhi':'IN',
-  cairo:'EG','canberra':'AU','seoul':'KR'
- };
- let c=null;
- if(cityAliases[q])c=countries.find(x=>x.cca2===cityAliases[q]);
- if(!c)c=countries.find(x=>aliases(x).split(' ').includes(q));
- if(!c)c=countries.find(x=>aliases(x).includes(q));
- if(c)openCountry(c.cca2);
- else{
-  page('countries');
-  $('countrySearch').value=q;
-  $('region').value='All';
-  renderCountries();
- }
+ let q=($('countrySearch').value||'').toLowerCase().trim();
+ let r=$('regionFilter').value;
+ let list=countries.filter(c=>{
+ let terms=[c.name.common,c.name.official,c.cca2,c.cca3,...(c.capital||[])].join(' ').toLowerCase();
+ return terms.includes(q)&&(r==='All'||countryRegion(c)===r);
+ });
+ $('countryCount').textContent=list.length+' countries and territories';
+ $('countryGrid').innerHTML=list.map(c=>countryCard(c)).join('')||'<p>No matching country found.</p>';
+}
+function countryCard(c){
+ return `<div class="country" onclick="openCountry('${esc(c.cca2)}')">
+ <img src="${esc(c.flags?.png||'')}" alt="Flag of ${esc(c.name.common)}" loading="lazy">
+ <h3>${esc(c.name.common)}</h3><p class="muted">${esc(countryRegion(c))} · ${esc(c.capital?.[0]||'No capital listed')}</p>
+ </div>`;
 }
 function openCountry(code){
  let c=countries.find(x=>x.cca2===code);
  if(!c)return;
- previousPage=document.querySelector('#home:not(.hidden)')?'home':
- document.querySelector('#countries:not(.hidden)')?'countries':
- document.querySelector('#favorites:not(.hidden)')?'favorites':'home';
- ['home','countries','favorites','compare'].forEach(x=>$(x).classList.add('hidden'));
- $('detail').classList.remove('hidden');
- let langs=Object.values(c.languages||{}).join(', ')||'Tidak tersedia';
- let money=Object.values(c.currencies||{}).map(x=>x.name+' '+(x.symbol||'')).join(', ')||'Tidak tersedia';
- let fav=favorites.includes(c.cca2);
- $('detailContent').innerHTML=`
+ let lang=Object.values(c.languages||{}).join(', ')||'Unavailable';
+ let money=Object.values(c.currencies||{}).map(x=>x.name).join(', ')||'Unavailable';
+ let saved=favorites.includes('country-'+code);
+ $('countryContent').innerHTML=`
  <div class="detail-head">
-  <img src="${safe(c.flags?.png||'')}" alt="Bendera">
-  <div><h1>${safe(c.name.common)}</h1>
-  <p>${safe(c.name.official)}</p>
-  <p class="muted">${safe(regionName(c))} · ${safe(c.subregion||'')}</p></div>
+ <img style="width:150px;border-radius:8px" src="${esc(c.flags?.png||'')}" alt="Flag">
+ <div><div class="tag">COUNTRY ENCYCLOPEDIA</div><h1>${esc(c.name.common)}</h1><p class="muted">${esc(c.name.official)}</p></div>
  </div>
  <div class="stats">
-  <div class="stat"><b>IBU KOTA</b><span>${safe(c.capital?.join(', ')||'Tidak tersedia')}</span></div>
-  <div class="stat"><b>POPULASI</b><span>${fmt(c.population)}</span></div>
-  <div class="stat"><b>LUAS WILAYAH</b><span>${fmt(c.area)} km²</span></div>
-  <div class="stat"><b>BAHASA</b><span>${safe(langs)}</span></div>
-  <div class="stat"><b>MATA UANG</b><span>${safe(money)}</span></div>
-  <div class="stat"><b>ZONA WAKTU</b><span>${safe(c.timezones?.join(', ')||'Tidak tersedia')}</span></div>
-  <div class="stat"><b>KODE NEGARA</b><span>${safe(c.cca2)}</span></div>
-  <div class="stat"><b>BAGIAN DUNIA</b><span>${safe(regionName(c))}</span></div>
+ <div class="stat"><b>CAPITAL</b><span>${esc(c.capital?.join(', ')||'Unavailable')}</span></div>
+ <div class="stat"><b>POPULATION</b><span>${Number(c.population||0).toLocaleString()}</span></div>
+ <div class="stat"><b>AREA</b><span>${Number(c.area||0).toLocaleString()} km²</span></div>
+ <div class="stat"><b>REGION</b><span>${esc(countryRegion(c))}</span></div>
+ <div class="stat"><b>LANGUAGES</b><span>${esc(lang)}</span></div>
+ <div class="stat"><b>CURRENCY</b><span>${esc(money)}</span></div>
+ <div class="stat"><b>TIME ZONES</b><span>${esc(c.timezones?.join(', ')||'Unavailable')}</span></div>
+ <div class="stat"><b>COUNTRY CODE</b><span>${esc(c.cca2)}</span></div>
  </div>
- <div class="controls">
-  <button class="primary" onclick="toggleFavorite('${safe(c.cca2)}')">${fav?'★ Hapus favorit':'☆ Simpan favorit'}</button>
-  <button class="small" onclick="showMap('${safe(c.cca2)}')">Lihat di peta</button>
-  <button class="small" onclick="wiki('${encodeURIComponent(c.name.common)}')">Baca ensiklopedia ↗</button>
- </div>
- <div id="wikiBox" class="panel"><h3>Tentang negara ini</h3><p class="muted">Informasi dasar diambil dari database negara. Kamu bisa membuka artikel ensiklopedia untuk membaca lebih lanjut.</p></div>
+ <h2>About this country</h2>
+ <p>${esc(c.name.common)} is a country in ${esc(countryRegion(c))}. Its capital is ${esc(c.capital?.join(', ')||'not listed')}. The country has a population of approximately ${Number(c.population||0).toLocaleString()} people and an area of ${Number(c.area||0).toLocaleString()} square kilometres.</p>
+ <p class="muted">This is an introductory profile based on the country database. Additional historical and cultural articles can be added as the encyclopedia grows.</p>
+ <button class="primary" onclick="saveCountry('${esc(code)}')">${saved?'★ Saved':'☆ Save country'}</button>
+ <button class="small" onclick="showPage('map');highlightCountry('${esc(code)}')">Find on map</button>
  `;
- window.scrollTo({top:0,behavior:'smooth'});
+ showPage('countryPage');
 }
-function toggleFavorite(code){
- favorites=favorites.includes(code)?favorites.filter(x=>x!==code):[...favorites,code];
+function saveCountry(code){
+ let k='country-'+code;
+ favorites=favorites.includes(k)?favorites.filter(x=>x!==k):[...favorites,k];
  localStorage.setItem('sanafil_favorites',JSON.stringify(favorites));
  openCountry(code);
 }
 function renderFavorites(){
- let list=countries.filter(c=>favorites.includes(c.cca2));
- $('favoriteGrid').innerHTML=list.map(card).join('')||'<p class="muted">Belum ada negara favorit.</p>';
+ let html='';
+ favorites.forEach(k=>{
+ if(k.startsWith('country-')){
+ let c=countries.find(x=>x.cca2===k.slice(8));
+ if(c)html+=countryCard(c);
+ }else if(k.startsWith('lesson-')){
+ let i=Number(k.slice(7)),l=lessons[i];
+ if(l)html+=`<div class="article" onclick="openLesson(${i})"><div class="tag">${l.subject}</div><h3>${l.title}</h3><p class="muted">${l.desc}</p></div>`;
+ }
+ });
+ $('favoriteGrid').innerHTML=html||'<p class="muted">No saved items yet.</p>';
 }
-function fillCompare(){
- if(!countries.length)return;
- let opts=countries.map(c=>`<option value="${safe(c.cca2)}">${safe(c.name.common)}</option>`).join('');
- $('compareA').innerHTML=opts;
- $('compareB').innerHTML=opts;
- $('compareA').value='ID';
- $('compareB').value='JP';
+function searchCountry(id){
+ let q=$(id).value.trim().toLowerCase();
+ if(!q||!countries.length)return;
+ let c=countries.find(x=>[x.name.common,x.name.official,x.cca2,x.cca3,...(x.capital||[])].some(v=>String(v).toLowerCase()===q));
+ if(!c)c=countries.find(x=>[x.name.common,x.name.official,...(x.capital||[])].some(v=>String(v).toLowerCase().includes(q)));
+ if(c)openCountry(c.cca2);
+ else alert('Country not found. Try another spelling.');
 }
-function compare(){
- let a=countries.find(c=>c.cca2===$('compareA').value);
- let b=countries.find(c=>c.cca2===$('compareB').value);
- if(!a||!b)return;
- $('compareResult').innerHTML=`<div class="grid">${[a,b].map(c=>`
- <div class="panel">
- <img style="width:140px" src="${safe(c.flags?.png||'')}">
- <h2>${safe(c.name.common)}</h2>
- <p>Ibu kota: <b>${safe(c.capital?.[0]||'N/A')}</b></p>
- <p>Populasi: <b>${fmt(c.population)}</b></p>
- <p>Luas: <b>${fmt(c.area)} km²</b></p>
- <p>Benua: <b>${safe(regionName(c))}</b></p>
- </div>`).join('')}</div>`;
-}
-async function wiki(name){
- $('wikiBox').innerHTML='<p>Memuat artikel...</p>';
- try{
-  let r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+name);
-  if(!r.ok)throw Error();
-  let d=await r.json();
-  $('wikiBox').innerHTML=`<h3>${safe(d.title)}</h3><p style="line-height:1.8">${safe(d.extract)}</p><a target="_blank" rel="noopener" href="${safe(d.content_urls.desktop.page)}">Baca artikel lengkap ↗</a>`;
- }catch(e){
-  $('wikiBox').innerHTML='<p>Artikel sedang tidak tersedia. Silakan coba lagi nanti.</p>';
+function highlightCountry(code){
+ let c=countries.find(x=>x.cca2===code);
+ if(c&&c.latlng){
+ $('mapStatus').textContent='Location: '+c.name.common+' · '+c.latlng.join(', ');
  }
 }
-function initMap(){
- if(map||!window.L)return;
- map=L.map('map').setView([15,10],2);
- L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-  attribution:'© OpenStreetMap contributors',
-  maxZoom:18
- }).addTo(map);
- countries.forEach(c=>{
-  if(!c.latlng||c.latlng.length!==2)return;
-  let marker=L.marker(c.latlng).addTo(map);
-  marker.bindPopup(`<b>${safe(c.name.common)}</b><br><button onclick="openCountry('${safe(c.cca2)}')">Lihat profil</button>`);
-  markers.push(marker);
+function loadCountrySearch(){
+ fetch('https://restcountries.com/v3.1/all?fields=name,cca2,cca3,capital,region,subregion,population,area,flags,latlng,languages,currencies,timezones,continents')
+ .then(r=>{if(!r.ok)throw Error('Database unavailable');return r.json()})
+ .then(data=>{
+ countries=data.sort((a,b)=>a.name.common.localeCompare(b.name.common));
+ $('status').textContent='Country database loaded: '+countries.length+' entries.';
+ renderCountries();
+ })
+ .catch(e=>{
+ $('status').textContent='Country database unavailable. Check your internet connection. Education lessons are still available.';
+ $('countryCount').textContent='Could not load country data.';
  });
 }
-function showMap(code){
- let c=countries.find(x=>x.cca2===code);
- if(!c||!c.latlng)return;
- page('home');
- setTimeout(()=>{
-  map.invalidateSize();
-  map.setView(c.latlng,5);
- },250);
+
+/* DRAW COUNTRY BOUNDARIES IN SVG */
+function project(lon,lat){
+ return [(lon+180)/360*1000,(90-lat)/180*500];
 }
-loadDatabase();
+function polygonPath(coords){
+ return coords.map(ring=>{
+ return ring.map((p,i)=>{
+ let [x,y]=project(p[0],p[1]);
+ return (i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2);
+ }).join(' ')+'Z';
+ }).join(' ');
+}
+function drawGeoJSON(data){
+ let g=$('mapCountries');
+ g.innerHTML='';
+ data.features.forEach(feature=>{
+ let geom=feature.geometry;
+ if(!geom)return;
+ let polys=geom.type==='Polygon'?[geom.coordinates]:
+ geom.type==='MultiPolygon'?geom.coordinates:[];
+ let d=polys.map(poly=>polygonPath(poly)).join(' ');
+ let name=feature.properties?.ADMIN||feature.properties?.name||'Unknown';
+ let path=document.createElementNS('http://www.w3.org/2000/svg','path');
+ path.setAttribute('d',d);
+ path.setAttribute('class','map-country');
+ path.setAttribute('fill-rule','evenodd');
+ path.setAttribute('aria-label',name);
+ path.addEventListener('click',()=>{
+ let found=countries.find(c=>c.name.common.toLowerCase()===name.toLowerCase()||c.name.official.toLowerCase()===name.toLowerCase());
+ if(found)openCountry(found.cca2);
+ else alert('Country profile is not available for '+name);
+ });
+ let title=document.createElementNS('http://www.w3.org/2000/svg','title');
+ title.textContent=name;
+ path.appendChild(title);
+ g.appendChild(path);
+ });
+ $('mapFallback').style.display='none';
+ $('mapStatus').textContent='Detailed country boundaries loaded. Select a country to explore.';
+ geoReady=true;
+}
+function drawMap(){
+ if(geoReady)return;
+ fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson')
+ .then(r=>{if(!r.ok)throw Error('Map source unavailable');return r.json()})
+ .then(drawGeoJSON)
+ .catch(()=>{
+ $('mapStatus').textContent='Detailed map data could not be loaded. The illustrated world map remains visible. Check your internet connection.';
+ });
+}
+function start(){
+ renderSubjects();
+ loadCountrySearch();
+ drawMap();
+}
+start();
 </script>
 </body>
 </html>
